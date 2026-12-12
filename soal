@@ -1,0 +1,49 @@
+SOAL UJIAN AKHIR SEMESTER (UAS) — PEMROGRAMAN BERORIENTASI OBJEK (DART)
+STUDI KASUS: SISTEM MANAJEMEN PENYIMPANAN BARANG & GUDANG LOGISTIK (4 GUDANG A–D)
+TINGKAT KESULITAN: TINGKAT LANJUT (EXTREME / FINAL BOSS MODE)
+
+1. DESKRIPSI UMUM
+PT Nusantara Cold & Dry Storage mengelola jasa penitipan dan penyimpanan barang logistik (mulai dari paket reguler, elektronik, hingga bahan pangan beku) yang tersebar di 4 Gudang Utama: Gudang A, Gudang B, Gudang C, dan Gudang D.
+Buatlah aplikasi konsol berbasis Object-Oriented Programming (OOP) menggunakan bahasa Dart untuk mencatat barang titipan (Dry Storage & Cold Storage), menghitung total biaya penyimpanan bertingkat (tarif harian per palet, biaya pendingin/asuransi, biaya kelebihan kapasitas tumpukan palet, diskon kontrak jangka panjang, PPN 11%, dan denda keterlambatan pengambilan), serta melakukan audit pendapatan dasar per gudang.
+
+2. ARSITEKTUR MODULAR 5 FILE (WAJIB)
+- barang_simpanan.dart : Kelas Induk (BarangSimpanan)
+- tarif_gudang.dart    : Mixin Perhitungan (TarifGudang)
+- barang_reguler.dart  : Kelas Anak 1 (BarangReguler extends BarangSimpanan with TarifGudang)
+- barang_pendingin.dart: Kelas Anak 2 (BarangPendingin extends BarangSimpanan with TarifGudang)
+- main.dart            : Program Utama (PIN 2026, 4 List Gudang A-D, 5 Menu Utama)
+
+3. SPESIFIKASI CLASS, ENCAPSULATION, & POLYMORPHISM
+A. Kelas Induk (BarangSimpanan)
+   - Atribut publik: koderesi (String?), namabarang (String?), tarifperhari (double?), lamasimpan (int?).
+   - Constructor dengan named parameter & method void cetakbarang().
+
+B. Mixin Perhitungan Bertingkat (TarifGudang)
+   Method: double hitungtotalgudang(double tarif, int hari, int jumlahpalet, int telathari, bool pendingin)
+   Aturan kalkulasi berurutan:
+   1) Biaya Dasar: total = tarif * hari * jumlahpalet
+   2) Biaya Ruang Pendingin vs Asuransi Reguler:
+      - Jika pendingin == true (Cold Storage): tambah biaya listrik & chiller Rp 45.000 per hari per palet -> total = total + (hari * jumlahpalet * 45000)
+      - Jika pendingin == false (Dry Storage): tambah biaya administrasi & asuransi tetap Rp 100.000 -> total = total + 100000
+   3) Biaya Penumpukan Over-Capacity:
+      - Jika jumlahpalet > 10, setiap kelebihan palet dikenakan biaya handling Rp 35.000/palet -> total = total + ((jumlahpalet - 10) * 35000)
+   4) Diskon Kontrak Jangka Panjang:
+      - Jika hari >= 14, berikan diskon 15% -> total = total * 0.85
+   5) Pajak PPN Jasa Gudang:
+      - Kenakan PPN 11% -> total = total * 1.11
+   6) Denda Keterlambatan Pengambilan Barang:
+      - Jika telathari > 0, kenakan denda Rp 120.000/hari -> total = total + (telathari * 120000)
+      - Jika telathari > 5, kenakan penalti bongkar paksa tambahan Rp 500.000 -> total = total + 500000
+
+C. Kelas Anak 1 (BarangReguler) & Kelas Anak 2 (BarangPendingin)
+   - BarangReguler memiliki atribut private _jenisrak (String?) dengan getter getjenisrak dan setter setjenisrak, serta @override cetakbarang() dengan simulasi 5 palet tanpa denda.
+   - BarangPendingin memiliki atribut private _suhucelcius (int?) dengan getter getsuhucelcius dan setter setsuhucelcius, serta @override cetakbarang() dengan simulasi 5 palet tanpa denda.
+
+4. ALUR PROGRAM UTAMA (main.dart)
+- Validasi PIN petugas (2026) menggunakan fungsi lokal menumasukpin() dalam loop while(sistemjalan == false).
+- Menu utama dalam loop while(sistemjalan == true) dengan fungsi lokal menuutama() & menukeluar_selesai():
+  1. Input Penyimpanan Barang Baru (Pilih Gudang A/B/C/D, pilih Dry/Cold Storage)
+  2. Lihat Stok & Audit Pendapatan Gudang (Tampilkan list barang & total omzet dasar gudang)
+  3. Kalkulator Simulasi Biaya & Denda Gudang (Uji rumus mixin hitungtotalgudang)
+  4. Pengambilan / Keluarkan Barang (Hapus data berdasarkan koderesi via removeWhere)
+  5. Keluar (exit(0))
